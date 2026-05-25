@@ -93,6 +93,7 @@ export default class LeadGeneratorPlugin extends Plugin {
 
     const controller = new AbortController();
     this.generating = true;
+    let emittedAny = false;
 
     try {
       await this.buildProvider().generate({
@@ -106,12 +107,17 @@ export default class LeadGeneratorPlugin extends Plugin {
           editor.replaceRange(emit, anchor);
           anchorOffset += emit.length;
           anchor = editor.offsetToPos(anchorOffset);
+          emittedAny = true;
         },
       });
 
-      const tail = stripper.flush();
-      if (tail) {
-        editor.replaceRange(tail, anchor);
+      let trailer = stripper.flush();
+      if (trailer) emittedAny = true;
+      if (emittedAny && this.settings.appendModelTag) {
+        trailer = `${trailer}\n\n${formatModelTag(cfg.model, this.settings.modelTagPrefix)}`;
+      }
+      if (trailer) {
+        editor.replaceRange(trailer, anchor);
       }
 
       statusBar.setText("Lead: done");
@@ -132,6 +138,18 @@ function buildUserPrompt(title: string, selection: string): string {
     return `Title: ${title}`;
   }
   return `Title: ${title}\n\nExisting note content (to be replaced by the lead):\n${trimmed}`;
+}
+
+/**
+ * Formats `model` as an Obsidian tag, applying `prefix` and sanitizing any
+ * characters that aren't valid inside a tag (Obsidian allows letters, digits,
+ * `_`, `-`, `/`). Returns e.g. "#claude-haiku-4-5" or "#ai/gpt-4o-mini".
+ */
+function formatModelTag(model: string, prefix: string): string {
+  const sanitize = (s: string) => s.replace(/[^A-Za-z0-9_\-/]/g, "-");
+  const cleanModel = sanitize(model).replace(/^-+|-+$/g, "");
+  const cleanPrefix = sanitize(prefix).replace(/^\/+/, "");
+  return `#${cleanPrefix}${cleanModel}`;
 }
 
 /**

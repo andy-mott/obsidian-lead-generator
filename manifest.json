@@ -1,7 +1,7 @@
 {
   "id": "lead-section-generator",
   "name": "Lead Section Generator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Generate Wikipedia-style lead sections for the current note using an LLM (Claude or any OpenAI-compatible endpoint).",
   "author": "Andy Mott",

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-lead-generator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Obsidian plugin: generate Wikipedia-style lead sections for the current note.",
   "main": "main.js",
   "scripts": {

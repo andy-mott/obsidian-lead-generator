@@ -14,6 +14,8 @@ export interface LeadGeneratorSettings {
   provider: ProviderId;
   systemPrompt: string;
   maxTokens: number;
+  appendModelTag: boolean;
+  modelTagPrefix: string;
   anthropic: ProviderConfig;
   openai: ProviderConfig;
 }
@@ -22,6 +24,8 @@ export const DEFAULT_SETTINGS: LeadGeneratorSettings = {
   provider: "anthropic",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   maxTokens: 1024,
+  appendModelTag: true,
+  modelTagPrefix: "",
   anthropic: {
     apiKey: "",
     model: "claude-opus-4-7",
@@ -92,6 +96,38 @@ export class LeadGeneratorSettingTab extends PluginSettingTab {
         "Works with OpenAI, OpenRouter, Ollama (http://localhost:11434/v1), LM Studio, etc.",
       );
     }
+
+    new Setting(containerEl).setName("Model tag").setHeading();
+
+    new Setting(containerEl)
+      .setName("Append model tag")
+      .setDesc(
+        "Insert a hashtag with the model name after the generated lead " +
+          "(e.g. #claude-haiku-4-5).",
+      )
+      .addToggle((tg) =>
+        tg.setValue(this.plugin.settings.appendModelTag).onChange(async (value) => {
+          this.plugin.settings.appendModelTag = value;
+          await this.plugin.saveSettings();
+        }),
+      );
+
+    new Setting(containerEl)
+      .setName("Tag prefix")
+      .setDesc(
+        "Optional. Prepended to the model name to form the tag. " +
+          "Use 'ai/' to nest all generations under one parent tag " +
+          "(e.g. #ai/claude-haiku-4-5).",
+      )
+      .addText((t) =>
+        t
+          .setPlaceholder("(none)")
+          .setValue(this.plugin.settings.modelTagPrefix)
+          .onChange(async (value) => {
+            this.plugin.settings.modelTagPrefix = value;
+            await this.plugin.saveSettings();
+          }),
+      );
 
     new Setting(containerEl).setName("System prompt").setHeading();
 
